@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bosque de Luciérnagas</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.5.0/aframe.min.js"></script>
+
+<style>
+  :root{
+    --night-deep:#0B1929;
+    --moss:#2D4A3E;
+    --firefly-gold:#FFD56B;
+    --lavender:#9B8BC4;
+    --warm-white:#F5F0E8;
+    --night-mid:#142838;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    background: var(--night-deep);
+    color: var(--warm-white);
+    overflow: hidden;
+  }
+
+  @font-face {
+    font-family: 'Fraunces';
+    src: local('Fraunces');
+  }
+
+  #ui-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: radial-gradient(ellipse at center, var(--night-mid) 0%, var(--night-deep) 100%);
+    transition: opacity 0.8s ease;
+  }
+
+  #ui-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  a-scene {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div id="ui-overlay">
+  <!-- El panel de configuración se inserta aquí vía JS (setup-panel.js) -->
+</div>
+
+<a-scene
+  id="main-scene"
+  vr-mode-ui="enabled: true"
+  loading-screen="enabled: false"
+  renderer="colorManagement: true; physicallyCorrectLights: true"
+  background="color: #0B1929">
+
+  <a-assets>
+    <!-- Definiciones reutilizables -->
+  </a-assets>
+
+  <!-- Cámara estática para usuario de pie, sin movimiento automático -->
+  <a-entity id="rig" position="0 0 0">
+    <a-camera id="camera" position="0 1.6 0" wasd-controls-enabled="false" look-controls="pointerLockEnabled: false">
+      <a-cursor
+        id="gaze-cursor"
+        fuse="true"
+        fuse-timeout="1200"
+        raycaster="objects: .clickable; far: 5"
+        geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.012"
+        material="color: #FFD56B; shader: flat"
+        animation__click="property: scale; startEvents: cursor-click; from: 1.4 1.4 1.4; to: 1 1 1; dur: 200"
+        animation__fusing="property: scale; startEvents: fusing; from: 1 1 1; to: 0.6 0.6 0.6; dur: 1200">
+      </a-cursor>
+    </a-camera>
+    <a-entity id="leftHand" hand-controls="hand: left; handModelStyle: lowPoly; color: #9B8BC4"></a-entity>
+    <a-entity id="rightHand" hand-controls="hand: right; handModelStyle: lowPoly; color: #FFD56B"></a-entity>
+  </a-entity>
+
+  <!-- El entorno del bosque y las luciérnagas se generan vía JS -->
+  <a-entity id="forest-environment"></a-entity>
+  <a-entity id="firefly-container"></a-entity>
+
+  <!-- HUD flotante en VR -->
+  <a-entity id="vr-hud" position="0 1.4 -1.5" visible="false"></a-entity>
+
+</a-scene>
+
+<script src="setup-panel.js"></script>
+<script src="environment.js"></script>
+<script src="firefly-game.js"></script>
+<script src="game-controller.js"></script>
+
+</body>
+</html>
